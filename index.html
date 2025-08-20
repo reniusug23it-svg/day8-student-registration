@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SchoolDB - Student Management</title>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+  />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f3f6fa;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #3a6fd6, #1e2f5c);
+      color: white;
+      padding: 25px 0;
+      text-align: center;
+      border-radius: 12px;
+      margin-bottom: 30px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    header h1 {
+      font-size: 2.3rem;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      font-size: 1rem;
+      opacity: 0.95;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      color: #3a6fd6;
+      margin-bottom: 18px;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #444;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 15px;
+      background-color: #fdfdfd;
+      transition: border 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: #3a6fd6;
+      outline: none;
+    }
+
+    button {
+      background-color: #3a6fd6;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #2e57b8;
+    }
+
+    .btn-delete {
+      background-color: #e74c3c;
+    }
+
+    .btn-delete:hover {
+      background-color: #c0392b;
+    }
+
+    .btn-edit {
+      background-color: #f39c12;
+    }
+
+    .btn-edit:hover {
+      background-color: #d68910;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      font-size: 15px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    th,
+    td {
+      padding: 14px 18px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+
+    th {
+      background-color: #f3f6fb;
+      color: #3a6fd6;
+    }
+
+    tr:hover {
+      background-color: #f9fbfd;
+    }
+
+    .chart-container {
+      height: 300px;
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 20px;
+      background: #3a6fd6;
+      color: white;
+      border-radius: 6px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      z-index: 1000;
+    }
+
+    .notification.show {
+      transform: translateX(0);
+    }
+
+    @media (max-width: 768px) {
+      header h1 {
+        font-size: 1.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1><i class="fas fa-graduation-cap"></i> SchoolDB Management System</h1>
+      <p>MongoDB Student Collection with CRUD Operations</p>
+    </header>
+
+    <div class="dashboard">
+      <div class="card">
+        <h2><i class="fas fa-user-plus"></i> Add New Student</h2>
+        <form id="studentForm">
+          <div class="form-group">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" placeholder="Enter student name" required />
+          </div>
+          <div class="form-group">
+            <label for="rollNo">Roll Number</label>
+            <input type="text" id="rollNo" placeholder="Enter roll number" required />
+          </div>
+          <div class="form-group">
+            <label for="department">Department</label>
+            <select id="department" required>
+              <option value="">Select Department</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Mathematics">Mathematics</option>
+              <option value="Physics">Physics</option>
+              <option value="Chemistry">Chemistry</option>
+              <option value="Biology">Biology</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="marks">Marks</label>
+            <input type="number" id="marks" placeholder="Enter marks" min="0" max="100" required />
+          </div>
+          <button type="submit"><i class="fas fa-save"></i> Save Student</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-chart-bar"></i> Department Performance</h2>
+        <div class="chart-container">
+          <canvas id="deptChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><i class="fas fa-users"></i> Student Records</h2>
+      <table id="studentsTable">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Roll No</th>
+            <th>Department</th>
+            <th>Marks</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Data rendered via JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="notification" id="notification">Operation completed successfully!</div>
+
+  <script>
+    let students = [
+      { _id: "1", name: "John Smith", rollNo: "CS101", department: "Computer Science", marks: 85 },
+      { _id: "2", name: "Emma Johnson", rollNo: "MATH202", department: "Mathematics", marks: 92 },
+      { _id: "3", name: "Michael Brown", rollNo: "PHY303", department: "Physics", marks: 78 },
+      { _id: "4", name: "Sarah Davis", rollNo: "CHEM404", department: "Chemistry", marks: 88 },
+      { _id: "5", name: "David Wilson", rollNo: "BIO505", department: "Biology", marks: 75 }
+    ];
+
+    const ctx = document.getElementById("deptChart").getContext("2d");
+    const deptChart = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: [],
+        datasets: [{
+          label: "Average Marks by Department",
+          data: [],
+          backgroundColor: [
+            "rgba(58, 111, 214, 0.6)",
+            "rgba(255, 206, 86, 0.6)",
+            "rgba(75, 192, 192, 0.6)",
+            "rgba(153, 102, 255, 0.6)",
+            "rgba(255, 159, 64, 0.6)"
+          ],
+          borderColor: [
+            "rgba(58, 111, 214, 1)",
+            "rgba(255, 206, 86, 1)",
+            "rgba(75, 192, 192, 1)",
+            "rgba(153, 102, 255, 1)",
+            "rgba(255, 159, 64, 1)"
+          ],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 100
+          }
+        }
+      }
+    });
+
+    function showNotification(message) {
+      const notification = document.getElementById("notification");
+      notification.textContent = message;
+      notification.classList.add("show");
+      setTimeout(() => notification.classList.remove("show"), 3000);
+    }
+
+    function renderStudents() {
+      const tableBody = document.querySelector("#studentsTable tbody");
+      tableBody.innerHTML = "";
+      students.forEach(student => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${student.name}</td>
+          <td>${student.rollNo}</td>
+          <td>${student.department}</td>
+          <td>${student.marks}</td>
+          <td>
+            <button class="btn-edit" onclick="editStudent('${student._id}')"><i class="fas fa-edit"></i> Edit</button>
+            <button class="btn-delete" onclick="deleteStudent('${student._id}')"><i class="fas fa-trash"></i> Delete</button>
+          </td>`;
+        tableBody.appendChild(row);
+      });
+      updateChart();
+    }
+
+    function updateChart() {
+      const deptStats = {};
+      students.forEach(student => {
+        if (!deptStats[student.department]) {
+          deptStats[student.department] = { total: 0, count: 0 };
+        }
+        deptStats[student.department].total += student.marks;
+        deptStats[student.department].count++;
+      });
+      const departments = Object.keys(deptStats);
+      const averages = departments.map(dept => Math.round(deptStats[dept].total / deptStats[dept].count));
+      deptChart.data.labels = departments;
+      deptChart.data.datasets[0].data = averages;
+      deptChart.update();
+    }
+
+    document.getElementById("studentForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const name = document.getElementById("name").value;
+      const rollNo = document.getElementById("rollNo").value;
+      const department = document.getElementById("department").value;
+      const marks = parseInt(document.getElementById("marks").value);
+      const newStudent = {
+        _id: String(Date.now()),
+        name,
+        rollNo,
+        department,
+        marks
+      };
+      students.push(newStudent);
+      renderStudents();
+      document.getElementById("studentForm").reset();
+      showNotification("Student added successfully!");
+    });
+
+    window.editStudent = function (id) {
+      const student = students.find(s => s._id === id);
+      if (student) {
+        document.getElementById("name").value = student.name;
+        document.getElementById("rollNo").value = student.rollNo;
+        document.getElementById("department").value = student.department;
+        document.getElementById("marks").value = student.marks;
+        students = students.filter(s => s._id !== id);
+        renderStudents();
+        showNotification("Student data loaded for editing.");
+      }
+    };
+
+    window.deleteStudent = function (id) {
+      if (confirm("Are you sure you want to delete this student?")) {
+        students = students.filter(s => s._id !== id);
+        renderStudents();
+        showNotification("Student deleted successfully!");
+      }
+    };
+
+    document.addEventListener("DOMContentLoaded", () => renderStudents());
+  </script>
+</body>
+</html>
